@@ -1,7 +1,8 @@
 import numpy as np
+from collections.abc import Callable
 from .regression import fit_least_squares
 
-def bootstrap_difference(x,y,statistic,n_boot,rng):
+def bootstrap_difference(x: np.ndarray, y: np.ndarray, statistic: Callable, n_boot: int, rng: np.random.Generator) -> np.ndarray:
     """Resample each group separately and calculate a difference."""
     results = np.empty(n_boot)
     for b in range(n_boot):
@@ -10,7 +11,7 @@ def bootstrap_difference(x,y,statistic,n_boot,rng):
         results[b] = statistic(sample_x) - statistic(sample_y)
     return results
 
-def bootstrap_regression(X,y,n_boot,rng):
+def bootstrap_regression(X: np.ndarray, y: np.ndarray, n_boot: int, rng: np.random.Generator) -> np.ndarray:
     """Resample complete individual rows, preserving predictor-response pairs."""
     results = np.empty((n_boot,X.shape[1]))
     for b in range(n_boot):
@@ -21,7 +22,7 @@ def bootstrap_regression(X,y,n_boot,rng):
         results[b] = beta
     return results
 
-def bootstrap_summary(observed, samples):
+def bootstrap_summary(observed: float, samples: np.ndarray) -> dict:
     """Return bootstrap estimate, standard error, bias and percentile limits."""
     bootstrap_mean = samples.mean()
     bootstrap_se = samples.std(ddof=1)

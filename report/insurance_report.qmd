@@ -7,11 +7,29 @@ format:
     number-sections: true
     embed-resources: true
     theme: cosmo
+author: "Rabbi Baffoe"
 jupyter: python3
 execute:
   echo: false
 ---
 
+
+```{python}
+#| include: false
+import pandas as pd
+from IPython.display import display
+raw = pd.read_csv("data/raw/insurance.csv")
+df = pd.read_csv("data/processed/insurance_clean.csv")
+models = pd.read_csv("outputs/model_comparison.csv").set_index("Model")
+groups = pd.read_csv("outputs/smoker_summary.csv").set_index("smoker")
+mean_boot = pd.read_csv("outputs/bootstrap_mean_difference.csv").iloc[0]
+median_boot = pd.read_csv("outputs/bootstrap_median_difference.csv").iloc[0]
+coef = pd.read_csv("outputs/bootstrap_regression.csv").set_index("Variable")
+se = pd.read_csv("outputs/mean_se_validation.csv").set_index("Method")
+log_coef = pd.read_csv("outputs/log_model_coefficients.csv").set_index("Variable")
+def money(x):
+    return f"USD {x:,.0f}"
+```
 
 # Introduction
 
@@ -19,86 +37,108 @@ Medical insurance charges vary across individuals. Understanding these differenc
 
 # Data Description
 
-The analysis uses the supplied insurance CSV, which matches the structure of the [Medical Cost Personal Dataset](https://www.kaggle.com/datasets/mirichoi0218/insurance). There are 1,338 individual records and seven original variables: age, sex, BMI, children, smoking status, region and charges (USD). Age is measured in years and BMI in kg/m². Charges are the response variable. The sampling design and charge period are not documented.
+The analysis uses the supplied insurance CSV, which matches the structure of the [Medical Cost Personal Dataset](https://www.kaggle.com/datasets/mirichoi0218/insurance). There are `{python} f"{len(raw):,}"` individual records and `{python} raw.shape[1]` original variables: age, sex, BMI, children, smoking status, region and charges (USD). Age is measured in years and BMI in kg/m². Charges are the response variable. The dataset is documented as a teaching dataset from Brett Lantz, *Machine Learning with R* (2013), Chapter 6, which describes simulated medical expenses based on demographic statistics. The supplied file matches the published dataset structure; its original download date and exact file provenance are unverified. The Kaggle listing is reported in archived metadata as Open Database / Database Contents licensed. The charge period is not documented.
 
 # Methodology
 
-The original file was preserved. Missingness, repeated records, data types and valid ranges were checked. There were no missing values. One repeated row was retained because there is no individual identifier. Age and BMI groups, a smoking indicator and log charges were created. No joins were required. Group summaries, pivot tables and plots were used to explore the data.
+The original file was preserved. Missingness, repeated records, data types and valid ranges were checked. The number of missing cells was `{python} int(raw.isna().sum().sum())`. The `{python} int(raw.duplicated().sum())` repeated row was retained because there is no individual identifier. Age and BMI groups, a smoking indicator and log charges were created. No joins were required. Group summaries, pivot tables and plots were used to explore the data.
 
-Least squares estimates coefficients by minimizing the sum of squared residuals, using `numpy.linalg.lstsq`. Model 1 includes smoking status; Model 2 adds age, centered BMI and children; Model 3 adds the interaction between centered BMI and smoking. BMI is centered at the sample mean (30.66). Model fit is compared using RMSE and R-squared, with rank and condition number used as matrix diagnostics.
+Least squares estimates coefficients by minimizing the sum of squared residuals, using `numpy.linalg.lstsq`. Model 1 includes smoking status; Model 2 adds age, centered BMI and children; Model 3 adds the interaction between centered BMI and smoking. BMI is centered at the sample mean (`{python} f"{df.bmi.mean():.2f}"`). Model fit is compared using RMSE and R-squared, with rank and condition number used as matrix diagnostics.
 
 For bootstrap group differences, smokers and non-smokers are sampled separately with replacement at their original sample sizes. For Model 3 coefficients, complete rows are resampled together. Each analysis uses 10,000 repetitions and seed 556. Bootstrap standard errors are the standard deviations of the replicates; bias is the bootstrap mean minus the observed estimate. The 95% percentile interval uses the 2.5th and 97.5th percentiles. Stability is assessed using the first 100, 1,000 and 10,000 mean-difference replicates.
 
 # Descriptive and Exploratory Results
 
-The average charge is $13,270, compared with a median of $9,382. The higher mean reflects the long right tail of the distribution. There are 274 smokers and 1,064 non-smokers. Smokers have higher mean and median charges.
+The average charge is `{python} money(df.charges.mean())`, compared with a median of `{python} money(df.charges.median())`. The higher mean reflects the long right tail of the distribution. There are `{python} int(groups.loc["yes", "count"])` smokers and `{python} f'{int(groups.loc["no", "count"]):,}'` non-smokers. Smokers have higher mean and median charges (@tbl-smoking).
 
 ```{python}
-import pandas as pd
-from IPython.display import display
+#| label: tbl-smoking
+#| tbl-cap: "Charges by smoking status"
 display(pd.read_csv("outputs/smoker_summary.csv")[['smoker', 'count', 'mean', 'median', 'sd']].round(2))
 ```
 
-![Distribution of medical charges](../figures/charges_distribution.png){width=85%}
+![Distribution of medical charges](../figures/charges_distribution.png){#fig-charges-distribution width=85%}
 
-![Average charges by age and smoking status](../figures/charges_age_smoking.png){width=85%}
+![Average charges by age and smoking status](../figures/charges_age_smoking.png){#fig-charges-age-smoking width=85%}
 
-![BMI and charges by smoking status](../figures/bmi_charges.png){width=85%}
+![BMI and charges by smoking status](../figures/bmi_charges.png){#fig-bmi-charges width=85%}
 
 # Statistical Analysis Results
 
-The three models have full column rank. Model 3 has the highest in-sample R-squared (0.839) and lowest RMSE ($4,860), compared with 0.620 and $7,465 for Model 1. The condition numbers for Models 2 and 3 are about 134, partly reflecting the different predictor scales. The residual plot shows remaining structure and unequal spread, so the linear model is an approximation.
+The three models have full column rank. Model 3 has the highest in-sample R-squared (`{python} f'{models.loc[3, "R2"]:.3f}'`) and lowest RMSE (`{python} money(models.loc[3, "RMSE"])`), compared with `{python} f'{models.loc[1, "R2"]:.3f}'` and `{python} money(models.loc[1, "RMSE"])` for Model 1. The condition numbers for Models 2 and 3 are `{python} f'{models.loc[2, "Condition number"]:.1f}'` and `{python} f'{models.loc[3, "Condition number"]:.1f}'`, partly reflecting the different predictor scales. @fig-residuals-vs-fitted shows remaining structure and unequal spread, so the linear model is an approximation.
 
 ```{python}
-import pandas as pd
-from IPython.display import display
+#| label: tbl-models
+#| tbl-cap: "Regression model comparison"
 display(pd.read_csv("outputs/model_comparison.csv")[['Model', 'RMSE', 'R2', 'Adjusted R2', 'Rank', 'Condition number']].round(2))
 ```
 
-![Model 3 residual diagnostics](../figures/residuals_vs_fitted.png){width=85%}
+![Model 3 residual diagnostics](../figures/residuals_vs_fitted.png){#fig-residuals-vs-fitted width=85%}
 
 ## Bootstrap group differences
 
-The mean difference is $23,616 (95% interval: $22,193 to $25,030). The median difference is $27,111 (95% interval: $22,068 to $28,884). Both intervals exclude zero under the sampling assumptions.
+The mean difference is `{python} money(mean_boot["Estimate"])` (95% interval: `{python} money(mean_boot["Lower 95%"])` to `{python} money(mean_boot["Upper 95%"])`). The median difference is `{python} money(median_boot["Estimate"])` (95% interval: `{python} money(median_boot["Lower 95%"])` to `{python} money(median_boot["Upper 95%"])`). Both intervals exclude zero under the sampling assumptions.
 
 ```{python}
-import pandas as pd
-from IPython.display import display
+#| label: tbl-mean
+#| tbl-cap: "Bootstrap mean difference"
 display(pd.read_csv("outputs/bootstrap_mean_difference.csv").round(2))
 ```
 
 ```{python}
-import pandas as pd
-from IPython.display import display
+#| label: tbl-median
+#| tbl-cap: "Bootstrap median difference"
 display(pd.read_csv("outputs/bootstrap_median_difference.csv").round(2))
 ```
 
-![Bootstrap distribution of the mean difference](../figures/bootstrap_mean_distribution.png){width=85%}
+![Bootstrap distribution of the mean difference](../figures/bootstrap_mean_distribution.png){#fig-bootstrap-mean-distribution width=85%}
 
 ## Bootstrap regression coefficients
 
 ```{python}
-import pandas as pd
-from IPython.display import display
+#| label: tbl-coefficients
+#| tbl-cap: "Bootstrap regression coefficients"
 display(pd.read_csv("outputs/bootstrap_regression.csv")[['Variable', 'Estimate', 'Bootstrap SE', 'Lower 95%', 'Upper 95%']].round(2))
 ```
 
-![Model 3 coefficient estimates and intervals](../figures/regression_coefficient_ci.png){width=85%}
+![Model 3 coefficient estimates and intervals](../figures/regression_coefficient_ci.png){#fig-regression-coefficient-ci width=85%}
 
 ## Resampling stability
 
 The standard error and percentile limits are compared across repetition counts. More repetitions reduce Monte Carlo variability, not the underlying sampling uncertainty.
 
 ```{python}
-import pandas as pd
-from IPython.display import display
+#| label: tbl-stability
+#| tbl-cap: "Bootstrap stability"
 display(pd.read_csv("outputs/bootstrap_stability.csv")[['B', 'Bootstrap SE', 'Lower 95%', 'Upper 95%']].round(2))
 ```
 
+## Validation of bootstrap standard errors
+
+The mean-difference bootstrap SE is `{python} money(se.loc["Bootstrap", "SE"])` compared with `{python} money(se.loc["Welch", "SE"])` using the Welch formula. Their close agreement supports the computation. @tbl-se-coef compares coefficient SEs with classical OLS and HC3 heteroskedasticity-robust SEs. Differences from classical OLS are expected when residual variance is unequal; the bootstrap and HC3 results are closer here. Agreement is not proof of model validity.
+
+```{python}
+#| label: tbl-se-coef
+#| tbl-cap: "Comparison of coefficient standard errors"
+display(pd.read_csv("outputs/coefficient_se_validation.csv").round(2))
+```
+
+## Robustness check: log charges
+
+The same design matrix was fitted to log charges. The smoking coefficient at average BMI is `{python} f'{log_coef.loc["Smoker", "Log coefficient"]:.3f}'` and the BMI-smoking interaction remains positive. The direction of these associations is consistent with the original model. The log residual plot still shows structure; transformation does not establish adequate fit. Fit metrics on different response scales are not directly comparable.
+
+```{python}
+#| label: tbl-log
+#| tbl-cap: "Log-charge model coefficients"
+display(log_coef.reset_index().round(4))
+```
+
+![Log-charge residual diagnostics](../figures/log_residuals_vs_fitted.png){#fig-log-residuals width=85%}
+
 # Discussion
 
-Smoking status is strongly associated with charges, both before and after accounting for age, BMI and children. At average BMI, Model 3 estimates a smoking-associated difference of $23,770. The estimated BMI slope is about $6 per unit for non-smokers and $1,439 for smokers. The interaction interval excludes zero, while the non-smoker BMI slope interval includes zero. This supports a different BMI association across smoking groups in the fitted model. Age and children also have positive estimated associations. These findings describe the observed data and should not be interpreted as the effect of changing smoking status or BMI.
+Smoking status is strongly associated with charges, both before and after accounting for age, BMI and children. At average BMI, Model 3 estimates a smoking-associated difference of `{python} money(coef.loc["Smoker", "Estimate"])`. The estimated BMI slope is about `{python} money(coef.loc["BMI (centered)", "Estimate"])` per unit for non-smokers and `{python} money(coef.loc["BMI (centered)", "Estimate"] + coef.loc["BMI x Smoker", "Estimate"])` for smokers. The interaction interval excludes zero, while the non-smoker BMI slope interval includes zero. This supports a different BMI association across smoking groups in the fitted model. Age and children also have positive estimated associations. These findings describe the observed data and should not be interpreted as the effect of changing smoking status or BMI.
 
 # Limitations
 
-The dataset does not document its sampling design, charge period or population coverage. Medical history, income and insurance plan characteristics are not available. The repeated record may represent a duplicate or a different individual; retaining it assumes independent records for inference. The linear model does not capture all patterns in charges, and its fit measures are calculated on the same data used to estimate it. Bootstrap intervals quantify sampling uncertainty under the assumed sampling mechanism, not uncertainty from selection bias or omitted variables. The findings should not be used directly to determine premiums or eligibility.
+The textbook describes simulated data, so these results are illustrative and cannot establish real-world insurance cost relationships. The dataset does not document its sampling design, charge period or population coverage. Medical history, income and insurance plan characteristics are not available. The repeated record may represent a duplicate or a different individual; retaining it assumes independent records for inference. The linear model does not capture all patterns in charges, and its fit measures are calculated on the same data used to estimate it. Bootstrap intervals quantify sampling uncertainty under the assumed sampling mechanism, not uncertainty from selection bias or omitted variables. The findings should not be used directly to determine premiums or eligibility.

@@ -1,6 +1,7 @@
 import numpy as np
+import pandas as pd
 
-def create_design_matrix(data, model, bmi_center):
+def create_design_matrix(data: pd.DataFrame, model: int, bmi_center: float) -> tuple[np.ndarray, list[str]]:
     """Construct the design matrix and coefficient labels."""
     columns = [np.ones(len(data)), data['smoker_numeric']]
     names = ['Intercept','Smoker']
@@ -12,12 +13,12 @@ def create_design_matrix(data, model, bmi_center):
         names.append('BMI x Smoker')
     return np.column_stack(columns), names
 
-def fit_least_squares(X, y):
+def fit_least_squares(X: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, int, np.ndarray]:
     """Fit least squares using NumPy."""
     beta, _, rank, singular = np.linalg.lstsq(X,y,rcond=None)
     return beta, rank, singular
 
-def regression_metrics(X,y,beta):
+def regression_metrics(X: np.ndarray, y: np.ndarray, beta: np.ndarray) -> dict:
     """Calculate in-sample fit and matrix diagnostics."""
     y_hat = X @ beta
     errors = y - y_hat

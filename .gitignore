@@ -1,11 +1,9 @@
 __pycache__/
-*.pyc
 .ipynb_checkpoints/
 .venv/
-.env
+.quarto/
 .DS_Store
-data/raw/*.csv
-data/processed/*.csv
+*.pyc
 
 /.quarto/
 **/*.quarto_ipynb
