@@ -1,0 +1,104 @@
+---
+title: "Medical Insurance Charges"
+subtitle: "A Reproducible Statistical Computing Analysis | STA 556"
+format:
+  html:
+    toc: true
+    number-sections: true
+    embed-resources: true
+    theme: cosmo
+jupyter: python3
+execute:
+  echo: false
+---
+
+
+# Introduction
+
+Medical insurance charges vary across individuals. Understanding these differences can help describe the financial burden associated with individual characteristics. This study asks how smoking status, age, BMI and other characteristics are associated with medical insurance charges. The objectives are to describe the distribution of charges, compare groups, estimate adjusted relationships using least squares and quantify uncertainty using bootstrap resampling.
+
+# Data Description
+
+The analysis uses the supplied insurance CSV, which matches the structure of the [Medical Cost Personal Dataset](https://www.kaggle.com/datasets/mirichoi0218/insurance). There are 1,338 individual records and seven original variables: age, sex, BMI, children, smoking status, region and charges (USD). Age is measured in years and BMI in kg/m². Charges are the response variable. The sampling design and charge period are not documented.
+
+# Methodology
+
+The original file was preserved. Missingness, repeated records, data types and valid ranges were checked. There were no missing values. One repeated row was retained because there is no individual identifier. Age and BMI groups, a smoking indicator and log charges were created. No joins were required. Group summaries, pivot tables and plots were used to explore the data.
+
+Least squares estimates coefficients by minimizing the sum of squared residuals, using `numpy.linalg.lstsq`. Model 1 includes smoking status; Model 2 adds age, centered BMI and children; Model 3 adds the interaction between centered BMI and smoking. BMI is centered at the sample mean (30.66). Model fit is compared using RMSE and R-squared, with rank and condition number used as matrix diagnostics.
+
+For bootstrap group differences, smokers and non-smokers are sampled separately with replacement at their original sample sizes. For Model 3 coefficients, complete rows are resampled together. Each analysis uses 10,000 repetitions and seed 556. Bootstrap standard errors are the standard deviations of the replicates; bias is the bootstrap mean minus the observed estimate. The 95% percentile interval uses the 2.5th and 97.5th percentiles. Stability is assessed using the first 100, 1,000 and 10,000 mean-difference replicates.
+
+# Descriptive and Exploratory Results
+
+The average charge is $13,270, compared with a median of $9,382. The higher mean reflects the long right tail of the distribution. There are 274 smokers and 1,064 non-smokers. Smokers have higher mean and median charges.
+
+```{python}
+import pandas as pd
+from IPython.display import display
+display(pd.read_csv("outputs/smoker_summary.csv")[['smoker', 'count', 'mean', 'median', 'sd']].round(2))
+```
+
+![Distribution of medical charges](../figures/charges_distribution.png){width=85%}
+
+![Average charges by age and smoking status](../figures/charges_age_smoking.png){width=85%}
+
+![BMI and charges by smoking status](../figures/bmi_charges.png){width=85%}
+
+# Statistical Analysis Results
+
+The three models have full column rank. Model 3 has the highest in-sample R-squared (0.839) and lowest RMSE ($4,860), compared with 0.620 and $7,465 for Model 1. The condition numbers for Models 2 and 3 are about 134, partly reflecting the different predictor scales. The residual plot shows remaining structure and unequal spread, so the linear model is an approximation.
+
+```{python}
+import pandas as pd
+from IPython.display import display
+display(pd.read_csv("outputs/model_comparison.csv")[['Model', 'RMSE', 'R2', 'Adjusted R2', 'Rank', 'Condition number']].round(2))
+```
+
+![Model 3 residual diagnostics](../figures/residuals_vs_fitted.png){width=85%}
+
+## Bootstrap group differences
+
+The mean difference is $23,616 (95% interval: $22,193 to $25,030). The median difference is $27,111 (95% interval: $22,068 to $28,884). Both intervals exclude zero under the sampling assumptions.
+
+```{python}
+import pandas as pd
+from IPython.display import display
+display(pd.read_csv("outputs/bootstrap_mean_difference.csv").round(2))
+```
+
+```{python}
+import pandas as pd
+from IPython.display import display
+display(pd.read_csv("outputs/bootstrap_median_difference.csv").round(2))
+```
+
+![Bootstrap distribution of the mean difference](../figures/bootstrap_mean_distribution.png){width=85%}
+
+## Bootstrap regression coefficients
+
+```{python}
+import pandas as pd
+from IPython.display import display
+display(pd.read_csv("outputs/bootstrap_regression.csv")[['Variable', 'Estimate', 'Bootstrap SE', 'Lower 95%', 'Upper 95%']].round(2))
+```
+
+![Model 3 coefficient estimates and intervals](../figures/regression_coefficient_ci.png){width=85%}
+
+## Resampling stability
+
+The standard error and percentile limits are compared across repetition counts. More repetitions reduce Monte Carlo variability, not the underlying sampling uncertainty.
+
+```{python}
+import pandas as pd
+from IPython.display import display
+display(pd.read_csv("outputs/bootstrap_stability.csv")[['B', 'Bootstrap SE', 'Lower 95%', 'Upper 95%']].round(2))
+```
+
+# Discussion
+
+Smoking status is strongly associated with charges, both before and after accounting for age, BMI and children. At average BMI, Model 3 estimates a smoking-associated difference of $23,770. The estimated BMI slope is about $6 per unit for non-smokers and $1,439 for smokers. The interaction interval excludes zero, while the non-smoker BMI slope interval includes zero. This supports a different BMI association across smoking groups in the fitted model. Age and children also have positive estimated associations. These findings describe the observed data and should not be interpreted as the effect of changing smoking status or BMI.
+
+# Limitations
+
+The dataset does not document its sampling design, charge period or population coverage. Medical history, income and insurance plan characteristics are not available. The repeated record may represent a duplicate or a different individual; retaining it assumes independent records for inference. The linear model does not capture all patterns in charges, and its fit measures are calculated on the same data used to estimate it. Bootstrap intervals quantify sampling uncertainty under the assumed sampling mechanism, not uncertainty from selection bias or omitted variables. The findings should not be used directly to determine premiums or eligibility.
