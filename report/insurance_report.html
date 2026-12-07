@@ -2214,7 +2214,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Medical Insurance Charges</h1>
-<p class="subtitle lead">A Reproducible Statistical Computing Analysis | STA 556</p>
+<p class="subtitle lead">A Reproducible Statistical Computing Analysis</p>
 </div>
 
 
@@ -2232,6 +2232,12 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
     
   </div>
   
+<div>
+  <div class="abstract">
+    <div class="block-title">Abstract</div>
+    <p>This report examines how smoking status, age, BMI, and family size are associated with medical insurance charges in a 1,338-record teaching dataset. After cleaning and exploratory analysis, we fit three least-squares models using NumPy and quantify uncertainty with bootstrap resampling of group differences and regression coefficients. Smoking status shows the strongest association with charges, while the relationship between BMI and charges differs between smokers and non-smokers. Because the data are simulated and the models are fitted in-sample, the results are illustrative rather than causal or real-world estimates.</p>
+  </div>
+</div>
 
 
 </header>
@@ -2243,7 +2249,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 </section>
 <section id="data-description" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> Data Description</h1>
-<p>The analysis uses the supplied insurance CSV, which matches the structure of the <a href="https://www.kaggle.com/datasets/mirichoi0218/insurance">Medical Cost Personal Dataset</a>. There are 1,338 individual records and 7 original variables: age, sex, BMI, children, smoking status, region and charges (USD). Age is measured in years and BMI in kg/m². Charges are the response variable. The dataset is documented as a teaching dataset from Brett Lantz, <em>Machine Learning with R</em> (2013), Chapter 6, which describes simulated medical expenses based on demographic statistics. The supplied file matches the published dataset structure; its original download date and exact file provenance are unverified. The Kaggle listing is reported in archived metadata as Open Database / Database Contents licensed. The charge period is not documented.</p>
+<p>The analysis uses the supplied insurance CSV, which matches the structure of the <a href="https://www.kaggle.com/datasets/mirichoi0218/insurance">Medical Cost Personal Dataset</a>. There are 1,338 individual records and 7 original variables: age, sex, BMI, children, smoking status, region and charges (USD). Age is measured in years and BMI in kg/m². Charges are the response variable. The dataset is documented as a teaching dataset from Brett Lantz, <em>Machine Learning with R</em> (2013), Chapter 6, which describes simulated medical expenses based on demographic statistics. The Kaggle listing is reported in archived metadata as Open Database / Database Contents licensed. The charge period is not documented.</p>
 </section>
 <section id="methodology" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> Methodology</h1>

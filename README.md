@@ -4,7 +4,13 @@ This project examines how smoking status, age, BMI and other characteristics are
 
 ## Data
 
-The supplied `data/raw/insurance.csv` has 1,338 records and seven variables. The intended source is the [Medical Cost Personal Dataset](https://www.kaggle.com/datasets/mirichoi0218/insurance). Verify the original source and redistribution terms before publishing the raw file on GitHub. If redistribution is not permitted, omit the raw and processed CSV files and document how to obtain the original CSV at the same path.
+The dataset used in this project is the [Medical Cost Personal Dataset](https://www.kaggle.com/datasets/mirichoi0218/insurance), published on Kaggle by Miri Choi. It contains 1,338 records and seven variables.
+
+The database is distributed under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/), and its contents are licensed under the [Database Contents License (DbCL) v1.0](https://opendatacommons.org/licenses/dbcl/1-0/).
+
+The original dataset is preserved in `data/raw/`, while the cleaned dataset is saved in `data/processed/`. Both datasets are made available under their applicable original licenses.
+
+The dataset is used for educational purposes to demonstrate statistical computing, exploratory data analysis, regression and bootstrap estimation.
 
 ## Run the project
 
@@ -32,10 +38,6 @@ Quarto is installed separately. Alternatively, open and run the notebooks in num
 | `figures/` | Saved plots |
 | `report/insurance_report.qmd` | Quarto report source |
 
-## Course coverage
-
-Sections 1–7: environment, arrays and DataFrames, wrangling, CSV input, visualization, functions and reproducibility. Section 8: least squares and matrix diagnostics. Section 9: random generators and repetition stability within bootstrap. Section 10: group and paired-row bootstrap, standard errors, bias and percentile intervals. No separate Monte Carlo or permutation study is included.
-
 ## Limitations
 
 The sampling process and charge period are not documented. Results are associations, not causal effects. One repeated row is retained because individual identifiers are unavailable. Bootstrap intervals assume independent observations and do not correct selection bias.
@@ -46,6 +48,6 @@ After rendering, run `python -m http.server 8000 --bind 0.0.0.0` from the projec
 
 ## Data provenance and additional checks
 
-The dataset is associated with Brett Lantz, *Machine Learning with R* (2013), Chapter 6, which describes simulated medical expenses based on demographic statistics. See the [R dataset documentation](https://search.r-project.org/CRAN/refmans/PPtreeregViz/html/insurance.html). Archived Kaggle metadata reports an Open Database / Database Contents license; confirm the current listing and your original download date before submission. The supplied CSV's exact download history is unknown. Results are illustrative, not real-world estimates.
+The dataset is associated with Brett Lantz, *Machine Learning with R* (2013), Chapter 6, which describes simulated medical expenses based on demographic statistics. See the [R dataset documentation](https://search.r-project.org/CRAN/refmans/PPtreeregViz/html/insurance.html). Results are illustrative, not real-world estimates.
 
 Notebook 03 compares bootstrap standard errors with Welch, classical OLS and HC3 standard errors, and fits the same design to log charges as a robustness check. The report uses inline Python expressions for numerical results. Shared paths and figure saving are in `src/config.py`.
