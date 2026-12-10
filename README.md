@@ -4,13 +4,13 @@ This project examines how smoking status, age, BMI and other characteristics are
 
 ## Data
 
-The dataset used in this project is the [Medical Cost Personal Dataset](https://www.kaggle.com/datasets/mirichoi0218/insurance), published on Kaggle by Miri Choi. It contains 1,338 records and seven variables.
+The analysis uses the [Medical Cost Personal Dataset](https://www.kaggle.com/datasets/mirichoi0218/insurance), published on Kaggle by Miri Choi. It contains 1,338 observations and seven variables, with each row representing an individual insurance record.
 
-The database is distributed under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/), and its contents are licensed under the [Database Contents License (DbCL) v1.0](https://opendatacommons.org/licenses/dbcl/1-0/).
+The database is distributed under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/), while its contents are licensed under the [Database Contents License (DbCL) v1.0](https://opendatacommons.org/licenses/dbcl/1-0/).
 
-The original dataset is preserved in `data/raw/`, while the cleaned dataset is saved in `data/processed/`. Both datasets are made available under their applicable original licenses.
+The dataset is associated with Brett Lantz's *Machine Learning with R* (2013), which describes simulated medical expenses based on demographic statistics. It is therefore used in this project for demonstrating statistical computing methods rather than drawing conclusions about actual medical insurance costs.
 
-The dataset is used for educational purposes to demonstrate statistical computing, exploratory data analysis, regression and bootstrap estimation.
+The original dataset is preserved in `data/raw/`, while the cleaned dataset is saved separately in `data/processed/` to ensure reproducibility.
 
 ## Run the project
 
@@ -46,8 +46,6 @@ The sampling process and charge period are not documented. Results are associati
 
 After rendering, run `python -m http.server 8000 --bind 0.0.0.0` from the project root. Open private port 8000 in the Ports tab and navigate to `report/insurance_report.html`. Press Ctrl+C to stop the server.
 
-## Data provenance and additional checks
-
-The dataset is associated with Brett Lantz, *Machine Learning with R* (2013), Chapter 6, which describes simulated medical expenses based on demographic statistics. See the [R dataset documentation](https://search.r-project.org/CRAN/refmans/PPtreeregViz/html/insurance.html). Results are illustrative, not real-world estimates.
+## Additional checks
 
 Notebook 03 compares bootstrap standard errors with Welch, classical OLS and HC3 standard errors, and fits the same design to log charges as a robustness check. The report uses inline Python expressions for numerical results. Shared paths and figure saving are in `src/config.py`.

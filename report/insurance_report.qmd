@@ -53,7 +53,9 @@ Medical insurance charges vary across individuals. Understanding these differenc
 
 # Data Description
 
-The analysis uses the supplied insurance CSV, which matches the structure of the [Medical Cost Personal Dataset](https://www.kaggle.com/datasets/mirichoi0218/insurance). There are `{python} f"{len(raw):,}"` individual records and `{python} raw.shape[1]` original variables: age, sex, BMI, children, smoking status, region and charges (USD). Age is measured in years and BMI in kg/m². Charges are the response variable. The dataset is documented as a teaching dataset from Brett Lantz, *Machine Learning with R* (2013), Chapter 6, which describes simulated medical expenses based on demographic statistics. The Kaggle listing is reported in archived metadata as Open Database / Database Contents licensed. The charge period is not documented.
+The insurance dataset matches the [Medical Cost Personal Dataset](https://www.kaggle.com/datasets/mirichoi0218/insurance) available on Kaggle. It contains `{python} f"{len(raw):,}"` individual records and `{python} raw.shape[1]` variables: age, sex, BMI, number of children, smoking status, region, and insurance charges. Age is measured in years, BMI in kg/m², and charges in USD. Insurance charges are the response variable.
+
+The dataset is associated with Brett Lantz's *Machine Learning with R* (2013), Chapter 6, and contains simulated medical expenses based on demographic statistics. 
 
 # Methodology
 
